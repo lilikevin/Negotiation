@@ -8,9 +8,19 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Microsoft JhengHei",sans-serif;margin:0;background:#f6f4ef;color:#222;line-height:1.6}
-header{background:#1f2a37;color:#fff;padding:28px 20px;text-align:center}
+header{background:#1f2a37;color:#fff;padding:12px 20px 28px;text-align:center}
 header h1{margin:0 0 6px;font-size:28px}
 header p{margin:4px 0;color:#d7dee8}
+.header-actions{display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;margin-bottom:8px}
+.data-menu{position:relative}
+.data-menu summary{display:flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#1f2a37;color:#fff;cursor:pointer;font-size:14px;white-space:nowrap;list-style:none}
+.data-menu summary::-webkit-details-marker{display:none}
+.data-menu summary::after{content:"⌄";margin-left:8px}
+.data-menu-panel{display:grid;gap:8px;min-width:190px;margin-top:6px;padding:8px;border:1px solid #e5ddd0;border-radius:10px;background:#fff;box-shadow:0 6px 18px #0002}
+.data-menu-panel button{width:100%;text-align:left}
+.language-picker{display:flex;align-items:center;gap:6px;font-size:13px}
+.language-picker label{display:inline;margin:0;color:inherit}
+.language-picker select{width:auto;height:36px;min-height:36px;padding:5px 8px}
 .rule{display:inline-block;margin:6px 4px 0;background:#f59e0b;color:#111;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px}
 .rule.light{background:#fff;color:#1f2a37}
 main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
@@ -45,7 +55,7 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 .workflow-tabs button[aria-selected="true"]{background:#1f2a37;color:#fff;border-color:#1f2a37}
 .workflow-panel[hidden]{display:none}
 @media(max-width:600px){
-  header{padding:20px 14px}
+  header{padding:12px 14px 20px}
   header h1{font-size:23px;line-height:1.25}
   header p{font-size:14px}
   .rule{display:block;width:100%;margin:6px 0 0;padding:8px 10px;font-size:14px}
@@ -57,8 +67,12 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
   .row>div{width:100%;min-width:0;margin-bottom:8px}
   .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
   .tabs button{flex:0 0 auto;min-height:44px;padding:8px 14px}
+  .area-selector .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}
+  .area-selector .tabs button{width:100%;min-width:0;min-height:44px;padding:8px 10px;white-space:normal}
   .workflow-tabs{gap:6px;margin-bottom:12px}
   .workflow-tabs button{padding:7px 4px;font-size:12px;line-height:1.25}
+  .data-menu summary{min-height:44px;padding:8px 10px}
+  .language-picker select{height:44px;min-height:44px}
   button{min-height:44px}
   .toolbar{display:grid;grid-template-columns:1fr}
   .toolbar button{width:100%}
@@ -70,134 +84,140 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
   .tradable-table tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid #e5ddd0;border-radius:10px;padding:10px;margin-bottom:10px;background:#fffdf8}
   .tradable-table td{display:block;border:0;padding:0;min-width:0}
   .tradable-table td::before{display:block;color:#777;font-size:12px;font-weight:700;margin-bottom:2px}
-  .tradable-table td:nth-child(1)::before{content:"我俾 Give"}
-  .tradable-table td:nth-child(2)::before{content:"我想要 Want"}
-  .tradable-table td:nth-child(3)::before{content:"成本"}
-  .tradable-table td:nth-child(4)::before{content:"價值"}
+  .tradable-table td::before{content:attr(data-label)}
   .tradable-table td:nth-child(5){grid-column:1/-1}
   .tradable-table td:nth-child(5) button{width:100%}
   input,select,textarea{min-height:44px}
   textarea{min-height:88px}
 }
 @media(max-width:360px){
+  .header-actions{flex-wrap:wrap}
   main{padding-left:8px;padding-right:8px}
   section{padding-left:10px;padding-right:10px}
   .tradable-table tr{grid-template-columns:1fr}
   .tradable-table td:nth-child(5){grid-column:auto}
+  .language-picker label{display:none}
 }
 </style>
 </head>
 <body>
 <header>
-<h1>Life Tradables 人生談判清單</h1>
-<p>減價一定要有交易，一步步嚟，事先準備好一張 tradables 清單。</p>
-<p>Negotiate across work, finance, family, relationships, health, learning and everyday life — with the same rules.</p>
-<div class="rule">Never concede unilaterally · If you, then I</div>
-<div class="rule light">唔好單方面讓步 · If you, then I</div>
+<div class="header-actions">
+<details class="data-menu">
+<summary data-i18n="dataMenuButton">資料管理</summary>
+<div class="data-menu-panel">
+<button type="button" data-i18n="exportButton" onclick="backupAllRecords()">備份所有紀錄</button>
+<button type="button" data-i18n="importButton" onclick="document.getElementById('importFile').click()">還原備份</button>
+<input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(event)">
+</div>
+</details>
+<div class="language-picker"><label for="languageSelect" data-i18n="languageLabel">語言</label><select id="languageSelect" aria-label="語言" data-i18n-aria="languageLabel" onchange="setLanguage(this.value)"><option value="zh">繁體中文</option><option value="en">English</option></select></div>
+</div>
+<h1 data-i18n="headerTitle">人生交易清單</h1>
+<p data-i18n="headerIntro">為每次談判預備可交換項目，逐步爭取更好的結果。</p>
+<p data-i18n="headerAreas">適用於工作、財務、家庭、感情、健康、學習及日常生活。</p>
+<div class="rule" data-i18n="goldenRule">不要單方面讓步 · If you, then I</div>
 </header>
 <main>
 <section class="area-selector">
-<h2>先揀範疇 · Choose a life area</h2>
-<p class="muted">目前範疇會套用到準備推薦，以及談判中嘅 tradables、階梯同紅線。</p>
-<div class="tabs" id="areaTabs" aria-label="Life areas"></div>
+<h2 data-i18n="areaHeading">先選擇生活範疇</h2>
+<p class="muted" data-i18n="areaDescription">所選範疇會套用到準備建議，以及談判中的交易項目、交換階梯和底線。</p>
+<div class="tabs" id="areaTabs" aria-label="生活範疇"></div>
 </section>
-<nav class="workflow-tabs" role="tablist" aria-label="Negotiation workflow" onkeydown="handleWorkflowTabKeydown(event)">
-<button id="prep-tab" type="button" role="tab" aria-label="Pre-negotiation preparation" aria-controls="prep-panel" aria-selected="true" tabindex="0" onclick="setWorkflowTab('prep-panel')">1 · Prepare</button>
-<button id="during-tab" type="button" role="tab" aria-label="During the negotiation" aria-controls="during-panel" aria-selected="false" tabindex="-1" onclick="setWorkflowTab('during-panel')">2 · During</button>
-<button id="review-tab" type="button" role="tab" aria-label="Post-negotiation review" aria-controls="review-panel" aria-selected="false" tabindex="-1" onclick="setWorkflowTab('review-panel')">3 · Review</button>
+<nav class="workflow-tabs" role="tablist" aria-label="談判流程" onkeydown="handleWorkflowTabKeydown(event)">
+<button id="prep-tab" type="button" role="tab" aria-label="談判前準備" data-i18n="tabPrepare" data-i18n-aria="tabPrepareAria" aria-controls="prep-panel" aria-selected="true" tabindex="0" onclick="setWorkflowTab('prep-panel')">1 · 準備</button>
+<button id="during-tab" type="button" role="tab" aria-label="談判進行中" data-i18n="tabDuring" data-i18n-aria="tabDuringAria" aria-controls="during-panel" aria-selected="false" tabindex="-1" onclick="setWorkflowTab('during-panel')">2 · 談判中</button>
+<button id="review-tab" type="button" role="tab" aria-label="談判後檢討" data-i18n="tabReview" data-i18n-aria="tabReviewAria" aria-controls="review-panel" aria-selected="false" tabindex="-1" onclick="setWorkflowTab('review-panel')">3 · 檢討</button>
 </nav>
 <div id="prep-panel" class="workflow-panel" role="tabpanel" aria-labelledby="prep-tab">
 <section id="prep">
-<h2>談判前準備 · Pre-negotiation prep</h2>
-<p class="muted">勾選以下項目，然後系統會自動推薦三張最抵用嘅 tradable：對方價值高、你成本低。</p>
+<h2 data-i18n="prepHeading">談判前準備</h2>
+<p class="muted" data-i18n="prepDescription">完成以下檢查後，系統會按目前範疇推薦三項最值得交換的項目。</p>
 <div id="prepChecklist"></div>
-<h3 id="bestPicksHeading">最值得用嘅三張 Tradables · Best-value picks</h3>
+<h3 id="bestPicksHeading"></h3>
 <div id="bestPicks" class="grid"></div>
 <div class="toolbar">
-<button class="primary" onclick="exportJSON()">Export JSON 匯出</button>
-<button onclick="document.getElementById('importFile').click()">Import JSON 匯入</button>
-<input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(event)">
-<button class="danger" onclick="resetData()">Reset to starter examples 重設範例</button>
+<button class="danger" data-i18n="resetButton" onclick="resetData()">重設範例</button>
 </div>
-<p class="muted">所有資料只儲存在你嘅瀏覽器（localStorage），唔會上傳到任何伺服器。All data stays in your browser only.</p>
+<p class="muted" data-i18n="privacyNote">所有資料只儲存在你的瀏覽器，不會上傳到伺服器。</p>
 </section>
 
 <section>
-<h2>Pre-mortem 工作紙 · Before the negotiation</h2>
-<p class="muted">想像談判已經發生咗：一次係重大挫折，一次係愉快驚喜。Downside 令你及早見到風險、預備後備方案；upside 令你提高目標 — 設定高目標嘅談判者，通常攞到更好嘅 deal。</p>
+<h2 data-i18n="premortemHeading">談判前事前檢討</h2>
+<p class="muted" data-i18n="premortemDescription">想像談判已經結束：一次遇到重大挫折，一次出現意外驚喜。預想兩種情況，提早準備風險方案並設定更高目標。</p>
 <div class="row">
-<div><label>談判名稱 Negotiation</label><input id="pmName" placeholder="例如：續租 / 續約 / 報價"></div>
-<div><label>日期 Date</label><input id="pmDate" type="date"></div>
+<div><label data-i18n="negotiationLabel">談判名稱</label><input id="pmName" data-i18n-placeholder="negotiationPlaceholder" placeholder="例如：續租"></div>
+<div><label data-i18n="dateLabel">日期</label><input id="pmDate" type="date"></div>
 </div>
-<label>下行 Pre-mortem — 想像已經出現重大挫折，係咩事？</label>
-<textarea id="pmDown" placeholder="例如：對方拖長咗，令我趕唔切對其他人嘅承諾……"></textarea>
-<label>上行 Optimistic pre-mortem — 想像有一個約 10% 機會嘅愉快驚喜，係咩？</label>
-<textarea id="pmUp" placeholder="例如：對方有意外存貨，可以更快交貨 / 更好價錢……"></textarea>
-<div class="toolbar"><button class="primary" onclick="addPremortem()">儲存 Pre-mortem</button></div>
+<label data-i18n="downsideLabel">下行情境 — 想像重大挫折已發生，原因是什麼？</label>
+<textarea id="pmDown" data-i18n-placeholder="downsidePlaceholder" placeholder="例如：對方延誤，令我趕不及履行其他承諾……"></textarea>
+<label data-i18n="upsideLabel">上行情境 — 想像一個約有 10% 機會的驚喜，會是什麼？</label>
+<textarea id="pmUp" data-i18n-placeholder="upsidePlaceholder" placeholder="例如：對方有額外存貨，可以更快交貨或提供更好價錢……"></textarea>
+<div class="toolbar"><button class="primary" data-i18n="savePremortem" onclick="addPremortem()">儲存事前檢討</button></div>
 <div id="pmList"></div>
 </section>
 </div>
 
 <div id="during-panel" class="workflow-panel" role="tabpanel" aria-labelledby="during-tab" hidden>
 <section>
-<h2>談判流程 Cheat Sheet · Negotiation Skills (Chris Croft)</h2>
+<h2 data-i18n="cheatSheetHeading">談判流程速查表（Chris Croft）</h2>
 <div class="grid">
-<div class="card"><b>1. 決定談判 · Deciding to negotiate</b><span class="en">Conquer fear and pride</span><p>唔會冇咗單 deal — 「It's only a game.」隨時可以 crumble 返轉頭。</p></div>
-<div class="card"><b>2. 準備 · Preparing</b><span class="en">Set your walk-away point</span><p>定好 walk-away point，睇埋對方嘅弱點。</p></div>
-<div class="card"><b>3. 開場白 · Preamble</b><span class="en">Ask questions and listen</span><p>問問題、聆聽，盡量唔好第一個開價，搵出對方嘅需要同弱點。</p></div>
-<div class="card"><b>4. 開價 · Opening</b><span class="en">Just beyond your best hope</span><p>開喺你最好期望之外少少，唔好用圓數。</p></div>
-<div class="card"><b>5. 討價還價 · Bargaining</b><span class="en">"If you … then I …"</span><p>細步郁，唔好單方面讓步。Movement is trading, not conceding.</p></div>
-<div class="card"><b>6. 收尾 · Closing</b><span class="en">Split the difference? "No." The nibble: "No."</span><p>攤分差價？No。最後先加嘢（nibble）？No。</p></div>
+<div class="card"><b data-i18n="stepDecide">1. 決定談判</b><span class="en" data-i18n="stepDecideHint">克服恐懼和自尊</span><p data-i18n="stepDecideText">不會因為一場談判失去所有機會；談判只是一場遊戲，你隨時可以退讓。</p></div>
+<div class="card"><b data-i18n="stepPrepare">2. 準備</b><span class="en" data-i18n="stepPrepareHint">設定離場底線</span><p data-i18n="stepPrepareText">設定好離場底線，並了解對方的弱點。</p></div>
+<div class="card"><b data-i18n="stepPreamble">3. 開場</b><span class="en" data-i18n="stepPreambleHint">發問並聆聽</span><p data-i18n="stepPreambleText">多問問題、用心聆聽，盡量不要先開價，了解對方的需要和弱點。</p></div>
+<div class="card"><b data-i18n="stepOpening">4. 開價</b><span class="en" data-i18n="stepOpeningHint">略高於最佳期望</span><p data-i18n="stepOpeningText">開價略高於你最理想的結果，避免使用整數。</p></div>
+<div class="card"><b data-i18n="stepBargaining">5. 議價</b><span class="en" data-i18n="stepBargainingHint">「如果你……我就……」</span><p data-i18n="stepBargainingText">小步推進，不要單方面讓步；每次讓步都要換取回報。</p></div>
+<div class="card"><b data-i18n="stepClosing">6. 收尾</b><span class="en" data-i18n="stepClosingHint">對半分？最後加碼？</span><p data-i18n="stepClosingText">小心對半分和最後一刻追加要求（nibble）。</p></div>
 </div>
 </section>
 
 <section>
-<h2>九大策略原則 · Nine Strategic Principles (Michael Wheeler)</h2>
-<p class="muted">談判前逐條檢查。Check each principle before you negotiate.</p>
+<h2 data-i18n="principlesHeading">九大策略原則（Michael Wheeler）</h2>
+<p class="muted" data-i18n="principlesDescription">談判前逐條檢查這些原則。</p>
 <div id="principles"></div>
 </section>
 
 <section>
-<h2>目前範疇嘅 Tradables · Current area tradables</h2>
+<h2 data-i18n="currentTradablesHeading">目前範疇的交易項目</h2>
 <div id="areaPanel"></div>
 </section>
 </div>
 
 <div id="review-panel" class="workflow-panel" role="tabpanel" aria-labelledby="review-tab" hidden>
 <section>
-<h2>After-Action Review · 談判後檢討</h2>
-<p class="muted">每次談判之後做一次，累積成你個人嘅最佳做法清單。Review after every negotiation and build your own best-practices catalogue.</p>
+<h2 data-i18n="reviewHeading">談判後檢討</h2>
+<p class="muted" data-i18n="reviewDescription">每次談判後都做檢討，逐步建立自己的最佳做法清單。</p>
 <div class="row">
-<div><label>談判名稱 Negotiation</label><input id="aarName" placeholder="例如：續租 / 續約 / 報價"></div>
-<div><label>日期 Date</label><input id="aarDate" type="date"></div>
+<div><label data-i18n="negotiationLabel">談判名稱</label><input id="aarName" data-i18n-placeholder="negotiationPlaceholder" placeholder="例如：續租"></div>
+<div><label data-i18n="dateLabel">日期</label><input id="aarDate" type="date"></div>
 </div>
-<label>1. 利益、優先次序、取捨 — Interests, priorities, trade-offs</label>
-<textarea id="aar1" placeholder="有冇分析好自己嘅利益？中途有冇改變優先次序？可唔可以早啲預見？"></textarea>
-<label>2. 期望同 Walkaway — Aspirations and walkaway</label>
-<textarea id="aar2" placeholder="Stretch goal / solid outcome / bare-minimum benchmark — 事後睇，邊個定得太高或太低？"></textarea>
-<label>3. 了解對方 — Understanding the other party</label>
-<textarea id="aar3" placeholder="對方嘅需要同期望學到咩？點樣發現？對策略有咩影響？"></textarea>
-<label>4. 兩件做得好嘅事 — Two things that worked well（要具體）</label>
-<textarea id="aar4" placeholder="例如：唔係只係「我企硬」，而係「我用強大嘅 walk-away option 去企硬」……"></textarea>
-<label>5. 兩件下次唔同做法嘅事 — Two things to do differently（要具體）</label>
-<textarea id="aar5"></textarea>
-<label>6. 最佳做法 — Best practices / patterns</label>
-<textarea id="aar6" placeholder="由多次談判歸納出嚟嘅 do's and don'ts，有咩模式？可以同朋友 / 同事互相 coach。"></textarea>
-<div class="toolbar"><button class="primary" onclick="addAAR()">儲存 After-Action Review</button></div>
+<label data-i18n="aar1Label">1. 利益、優先次序和取捨</label>
+<textarea id="aar1" data-i18n-placeholder="aar1Placeholder" placeholder="有否分析自己的利益？優先次序有否改變？"></textarea>
+<label data-i18n="aar2Label">2. 期望和離場底線</label>
+<textarea id="aar2" data-i18n-placeholder="aar2Placeholder" placeholder="伸展目標、理想結果和最低可接受底線，哪些定得太高或太低？"></textarea>
+<label data-i18n="aar3Label">3. 了解對方</label>
+<textarea id="aar3" data-i18n-placeholder="aar3Placeholder" placeholder="你了解到對方哪些需要和期望？這些資訊如何影響策略？"></textarea>
+<label data-i18n="aar4Label">4. 兩件做得好的事（請具體說明）</label>
+<textarea id="aar4" data-i18n-placeholder="aar4Placeholder" placeholder="例如：運用有力的離場選擇，堅定立場。"></textarea>
+<label data-i18n="aar5Label">5. 下次會改進的兩件事</label>
+<textarea id="aar5" data-i18n-placeholder="aar5Placeholder" placeholder="下次你會做出什麼改變？"></textarea>
+<label data-i18n="aar6Label">6. 最佳做法和模式</label>
+<textarea id="aar6" data-i18n-placeholder="aar6Placeholder" placeholder="從多次談判中歸納出哪些做法和模式？"></textarea>
+<div class="toolbar"><button class="primary" data-i18n="saveReview" onclick="addAAR()">儲存檢討</button></div>
 <div id="aarList"></div>
 </section>
 <section>
-<h2>使用紀錄 · Usage tracker</h2>
-<p class="muted">每次用咗一張 tradable，就記低：邊個範疇、用咗咩、邊場談判、結果點。Log every tradable you use, so you can see what actually works.</p>
+<h2 data-i18n="usageHeading">交易項目使用紀錄</h2>
+<p class="muted" data-i18n="usageDescription">每次使用交易項目，記下範疇、項目、談判和結果。</p>
 <div class="row">
-<div><label>範疇 Area</label><select id="useArea"></select></div>
-<div><label>用咗邊張 Tradable</label><input id="useTradable" placeholder="例如：提早開始、書面總結"></div>
-<div><label>談判 Negotiation</label><input id="useNeg" placeholder="例如：續租"></div>
-<div><label>日期 Date</label><input id="useDate" type="date"></div>
+<div><label data-i18n="areaLabel">範疇</label><select id="useArea"></select></div>
+<div><label data-i18n="tradableUsedLabel">使用的交易項目</label><input id="useTradable" data-i18n-placeholder="tradableUsedPlaceholder" placeholder="例如：提早開始"></div>
+<div><label data-i18n="negotiationLabel">談判名稱</label><input id="useNeg" data-i18n-placeholder="negotiationPlaceholder" placeholder="例如：續租"></div>
+<div><label data-i18n="dateLabel">日期</label><input id="useDate" type="date"></div>
 </div>
-<label>結果 / 筆記 Outcome note</label>
-<textarea id="useNote" placeholder="攞到咩回報？下次會唔會再用？"></textarea>
-<div class="toolbar"><button class="primary" onclick="addUsage()">記錄一次使用 Log usage</button></div>
+<label data-i18n="outcomeLabel">結果／備註</label>
+<textarea id="useNote" data-i18n-placeholder="outcomePlaceholder" placeholder="得到什麼回報？下次會再用嗎？"></textarea>
+<div class="toolbar"><button class="primary" data-i18n="saveUsage" onclick="addUsage()">記錄使用情況</button></div>
 <div id="usageList"></div>
 </section>
 </div>
@@ -205,25 +225,281 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 <script>
 "use strict";
 var KEY="lifeTradables.v1";
+var LANG_KEY="lifeTradables.language";
 var AREAS=["Work 工作","Finance 財政","Family 家庭關係","Relationships 感情","Health 健康","Learning 學習","Social / Everyday 社交／日常"];
+var UI={
+  languageLabel:{zh:"語言",en:"Language"},
+  documentTitle:{zh:"人生交易清單",en:"Life Tradables"},
+  headerTitle:{zh:"人生交易清單",en:"Life Tradables"},
+  headerIntro:{zh:"為每次談判預備可交換項目，逐步爭取更好的結果。",en:"Prepare tradables for every negotiation and work toward a better outcome, one step at a time."},
+  headerAreas:{zh:"適用於工作、財務、家庭、感情、健康、學習及日常生活。",en:"Use the same approach across work, finance, family, relationships, health, learning and everyday life."},
+  goldenRule:{zh:"不要單方面讓步；如果你……我就……",en:"Never concede unilaterally · If you, then I"},
+  areaHeading:{zh:"先選擇生活範疇",en:"Choose a life area"},
+  areaDescription:{zh:"所選範疇會套用到準備建議，以及談判中的交易項目、交換階梯和底線。",en:"Your selection filters preparation recommendations, tradables, the trade ladder and red lines."},
+  areaAria:{zh:"生活範疇",en:"Life areas"},
+  workflowAria:{zh:"談判流程",en:"Negotiation workflow"},
+  dataMenuButton:{zh:"資料管理",en:"Data"},
+  tabPrepare:{zh:"1 · 準備",en:"1 · Prepare"},
+  tabPrepareAria:{zh:"談判前準備",en:"Pre-negotiation preparation"},
+  tabDuring:{zh:"2 · 談判中",en:"2 · Negotiate"},
+  tabDuringAria:{zh:"談判進行中",en:"During the negotiation"},
+  tabReview:{zh:"3 · 檢討",en:"3 · Review"},
+  tabReviewAria:{zh:"談判後檢討",en:"Post-negotiation review"},
+  prepHeading:{zh:"談判前準備",en:"Pre-negotiation preparation"},
+  prepDescription:{zh:"完成以下檢查後，系統會按目前範疇推薦三項最值得交換的項目。",en:"Complete this checklist to see the three best-value tradables for the selected area."},
+  bestPicksHeading:{zh:"最值得交換的三項",en:"Top three tradables"},
+  exportButton:{zh:"備份所有紀錄",en:"Back up all records"},
+  importButton:{zh:"還原備份",en:"Restore from backup"},
+  resetButton:{zh:"重設範例",en:"Reset examples"},
+  privacyNote:{zh:"所有資料只儲存在你的瀏覽器，不會上傳到伺服器。",en:"All data stays in your browser and is never uploaded to a server."},
+  premortemHeading:{zh:"談判前事前檢討",en:"Pre-mortem worksheet"},
+  premortemDescription:{zh:"想像談判已經結束：一次遇到重大挫折，一次出現意外驚喜。預想兩種情況，提早準備風險方案並設定更高目標。",en:"Imagine the negotiation is over: picture a major setback and an unexpected pleasant surprise. Anticipate both to prepare for risks and set a higher goal."},
+  negotiationLabel:{zh:"談判名稱",en:"Negotiation"},
+  negotiationPlaceholder:{zh:"例如：續租",en:"Example: lease renewal"},
+  dateLabel:{zh:"日期",en:"Date"},
+  downsideLabel:{zh:"下行情境 — 想像重大挫折已發生，原因是什麼？",en:"Downside pre-mortem — Imagine a major setback. What caused it?"},
+  downsidePlaceholder:{zh:"例如：對方延誤，令我趕不及履行其他承諾……",en:"Example: A delay made me miss another commitment..."},
+  upsideLabel:{zh:"上行情境 — 想像一個約有 10% 機會的驚喜，會是什麼？",en:"Optimistic pre-mortem — What pleasant surprise might have a 10% chance of happening?"},
+  upsidePlaceholder:{zh:"例如：對方有額外存貨，可以更快交貨或提供更好價錢……",en:"Example: Extra stock could mean faster delivery or a better price..."},
+  savePremortem:{zh:"儲存事前檢討",en:"Save pre-mortem"},
+  cheatSheetHeading:{zh:"談判流程速查表",en:"Negotiation quick guide (Chris Croft)"},
+  stepDecide:{zh:"1. 決定談判",en:"1. Decide to negotiate"},
+  stepDecideHint:{zh:"克服恐懼和自尊",en:"Conquer fear and pride"},
+  stepDecideText:{zh:"不會因為一場談判失去所有機會；談判只是一場遊戲，你隨時可以退讓。",en:"One negotiation is not your only chance. Treat it as a game, and remember you can always back down."},
+  stepPrepare:{zh:"2. 準備",en:"2. Prepare"},
+  stepPrepareHint:{zh:"設定離場底線",en:"Set your walk-away point"},
+  stepPrepareText:{zh:"設定好離場底線，並了解對方的弱點。",en:"Set your walk-away point and understand the other party's weak spots."},
+  stepPreamble:{zh:"3. 開場",en:"3. Preamble"},
+  stepPreambleHint:{zh:"發問並聆聽",en:"Ask questions and listen"},
+  stepPreambleText:{zh:"多問問題、用心聆聽，盡量不要先開價，了解對方的需要和弱點。",en:"Ask questions and listen. Avoid making the first offer if possible, and learn the other side's needs and weaknesses."},
+  stepOpening:{zh:"4. 開價",en:"4. Opening"},
+  stepOpeningHint:{zh:"略高於最佳期望",en:"Just beyond your best hope"},
+  stepOpeningText:{zh:"開價略高於你最理想的結果，避免使用整數。",en:"Open just beyond your best hope and avoid round numbers."},
+  stepBargaining:{zh:"5. 議價",en:"5. Bargaining"},
+  stepBargainingHint:{zh:"「如果你……我就……」",en:"“If you … then I …”"},
+  stepBargainingText:{zh:"小步推進，不要單方面讓步；每次讓步都要換取回報。",en:"Move in small steps and never concede unilaterally; trade each concession for something in return."},
+  stepClosing:{zh:"6. 收尾",en:"6. Closing"},
+  stepClosingHint:{zh:"對半分？最後加碼？",en:"Split the difference? The nibble?"},
+  stepClosingText:{zh:"小心對半分和最後一刻追加要求（最後加碼）。",en:"Beware of splitting the difference and last-minute add-ons (the nibble)."},
+  principlesHeading:{zh:"九大策略原則",en:"Nine strategic principles (Michael Wheeler)"},
+  principlesDescription:{zh:"談判前逐條檢查這些原則。",en:"Review these principles before you negotiate."},
+  currentTradablesHeading:{zh:"目前範疇的交易項目",en:"Tradables for the current area"},
+  reviewHeading:{zh:"談判後檢討",en:"After-action review"},
+  reviewDescription:{zh:"每次談判後都做檢討，逐步建立自己的最佳做法清單。",en:"Review every negotiation and build your own catalogue of best practices."},
+  aar1Label:{zh:"1. 利益、優先次序和取捨",en:"1. Interests, priorities and trade-offs"},
+  aar1Placeholder:{zh:"有否分析自己的利益？優先次序有否改變？",en:"Did you assess your interests and notice shifting priorities?"},
+  aar2Label:{zh:"2. 期望和離場底線",en:"2. Aspirations and walk-away point"},
+  aar2Placeholder:{zh:"伸展目標、理想結果和最低可接受底線，哪些定得太高或太低？",en:"Stretch goal, solid outcome, bare minimum: what was set too high or too low?"},
+  aar3Label:{zh:"3. 了解對方",en:"3. Understanding the other party"},
+  aar3Placeholder:{zh:"你了解到對方哪些需要和期望？這些資訊如何影響策略？",en:"What did you learn about their needs, and how did it affect your strategy?"},
+  aar4Label:{zh:"4. 兩件做得好的事（請具體說明）",en:"4. Two things that worked well (be specific)"},
+  aar4Placeholder:{zh:"例如：運用有力的離場選擇，堅定立場。",en:"Example: I held firm by relying on a strong walk-away option."},
+  aar5Label:{zh:"5. 下次會改進的兩件事",en:"5. Two things to do differently next time"},
+  aar5Placeholder:{zh:"下次你會做出什麼改變？",en:"What will you change next time?"},
+  aar6Label:{zh:"6. 最佳做法和模式",en:"6. Best practices and patterns"},
+  aar6Placeholder:{zh:"從多次談判中歸納出哪些做法和模式？",en:"What practices or patterns emerged across negotiations?"},
+  saveReview:{zh:"儲存檢討",en:"Save review"},
+  usageHeading:{zh:"交易項目使用紀錄",en:"Tradable usage log"},
+  usageDescription:{zh:"每次使用交易項目，記下範疇、項目、談判和結果。",en:"Log the area, tradable, negotiation and outcome each time you use one."},
+  areaLabel:{zh:"範疇",en:"Area"},
+  tradableUsedLabel:{zh:"使用的交易項目",en:"Tradable used"},
+  tradableUsedPlaceholder:{zh:"例如：提早開始",en:"Example: start early"},
+  outcomeLabel:{zh:"結果／備註",en:"Outcome note"},
+  outcomePlaceholder:{zh:"得到什麼回報？下次會再用嗎？",en:"What did you get in return? Would you use it again?"},
+  saveUsage:{zh:"記錄使用情況",en:"Log usage"},
+  givePrefix:{zh:"我提供",en:"Give"},
+  wantPrefix:{zh:"我希望換取",en:"Want"},
+  costValue:{zh:"我的成本",en:"My cost"},
+  otherValue:{zh:"對對方的價值",en:"Value to them"},
+  noTradables:{zh:"這個範疇尚未有交易項目。",en:"No tradables in this area yet."},
+  tradablesSubheading:{zh:"交易項目（成本及對方價值：1–5）",en:"Tradables (cost and value to them: 1–5)"},
+  giveColumn:{zh:"我提供",en:"Give"},
+  wantColumn:{zh:"我希望換取",en:"Want"},
+  costColumn:{zh:"我的成本",en:"My cost"},
+  valueColumn:{zh:"對方價值",en:"Value to them"},
+  actionColumn:{zh:"操作",en:"Action"},
+  deleteButton:{zh:"刪除",en:"Delete"},
+  giveLabel:{zh:"我提供什麼",en:"What I give"},
+  givePlaceholder:{zh:"例如：提早開始",en:"Example: start early"},
+  wantLabel:{zh:"我希望換取什麼",en:"What I want in return"},
+  wantPlaceholder:{zh:"例如：提早確認範圍",en:"Example: confirm the scope early"},
+  costLabel:{zh:"我的成本（1–5）",en:"My cost (1–5)"},
+  valueLabel:{zh:"對方價值（1–5）",en:"Value to them (1–5)"},
+  addTradable:{zh:"加入交易項目",en:"Add tradable"},
+  ladderHeading:{zh:"交換階梯 · 如果你……我就……",en:"Trade ladder · If you, then I"},
+  addLadderLabel:{zh:"新增階梯步驟",en:"Add a ladder step"},
+  ladderPlaceholder:{zh:"如果你提早確認範圍，我就提早開始。",en:"If you confirm the scope early, then I will start early."},
+  addLadder:{zh:"加入階梯步驟",en:"Add ladder step"},
+  redHeading:{zh:"不可退讓底線",en:"Non-negotiable red lines"},
+  addRedLabel:{zh:"新增底線",en:"Add a red line"},
+  redPlaceholder:{zh:"例如：不承諾無法做到的期限",en:"Example: never promise an impossible deadline"},
+  addRed:{zh:"加入底線",en:"Add red line"},
+  giveAndWantRequired:{zh:"請填寫你願意提供和希望換取的內容。",en:"Please enter what you will give and what you want in return."},
+  negotiationRequired:{zh:"請填寫談判名稱。",en:"Please enter a negotiation name."},
+  tradableRequired:{zh:"請填寫使用的交易項目。",en:"Please enter the tradable you used."},
+  downsidePrefix:{zh:"下行情境：",en:"Downside:"},
+  upsidePrefix:{zh:"上行情境：",en:"Upside:"},
+  noUsage:{zh:"尚未有使用紀錄。",en:"No usage recorded yet."},
+  noPremortems:{zh:"尚未有事前檢討紀錄。",en:"No pre-mortems recorded yet."},
+  noReviews:{zh:"尚未有談判後檢討。",en:"No after-action reviews yet."},
+  usageDateSeparator:{zh:" · ",en:" · "},
+  importError:{zh:"匯入失敗：JSON 檔案無效。",en:"Import failed: invalid JSON file."},
+  resetConfirm:{zh:"確定要重設為範例嗎？目前資料會被取代。",en:"Reset to starter examples? This will replace your current data."}
+};
+var language=localStorage.getItem(LANG_KEY)==="en"?"en":"zh";
+function t(key){return UI[key][language];}
+function areaLabel(area){
+  var labels={
+    "Work 工作":{zh:"工作",en:"Work"},
+    "Finance 財政":{zh:"財務",en:"Finance"},
+    "Family 家庭關係":{zh:"家庭",en:"Family"},
+    "Relationships 感情":{zh:"感情",en:"Relationships"},
+    "Health 健康":{zh:"健康",en:"Health"},
+    "Learning 學習":{zh:"學習",en:"Learning"},
+    "Social / Everyday 社交／日常":{zh:"社交／日常",en:"Social / Everyday"}
+  };
+  return labels[area]?labels[area][language]:area;
+}
+function applyLanguage(){
+  document.documentElement.lang=language==="en"?"en":"zh-Hant";
+  document.body.setAttribute("data-language",language);
+  document.title=t("documentTitle");
+  document.getElementById("languageSelect").value=language;
+  document.querySelectorAll("[data-i18n]").forEach(function(element){
+    element.textContent=t(element.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(function(element){
+    element.placeholder=t(element.getAttribute("data-i18n-placeholder"));
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(element){
+    element.setAttribute("aria-label",t(element.getAttribute("data-i18n-aria")));
+  });
+  document.getElementById("areaTabs").setAttribute("aria-label",t("areaAria"));
+  document.querySelector(".workflow-tabs").setAttribute("aria-label",t("workflowAria"));
+}
+function setLanguage(nextLanguage){
+  language=nextLanguage==="en"?"en":"zh";
+  localStorage.setItem(LANG_KEY,language);
+  applyLanguage();
+  render();
+}
+var SEED_EN={
+  "提早開始一個任務":"Start a task early",
+  "對方提早確認範圍":"The other party confirms the scope early",
+  "多做一輪修改":"Make one extra revision",
+  "對方提供書面回饋":"The other party provides written feedback",
+  "介紹一位同事認識對方":"Introduce a colleague to the other party",
+  "對方分享佢哋嘅時間表":"The other party shares their timeline",
+  "提供一份書面總結":"Provide a written summary",
+  "對方喺限期前覆實":"The other party confirms before the deadline",
+  "一次過付款":"Pay in full",
+  "對方減價或免手續費":"The other party lowers the price or waives fees",
+  "簽較長合約":"Sign a longer contract",
+  "對方鎖定較好嘅價錢":"The other party locks in a better price",
+  "介紹一位新客戶":"Refer a new customer",
+  "對方提供介紹優惠":"The other party offers a referral discount",
+  "提早通知續約意向":"Give early notice of renewal plans",
+  "對方保留現有條件":"The other party keeps the current terms",
+  "幫手做一件家務":"Help with a household chore",
+  "對方配合一個家庭聚會時間":"The other party agrees to a family gathering time",
+  "提早預留一個週末":"Set aside a weekend in advance",
+  "對方幫手照顧一件雜事":"The other party helps with an errand",
+  "主動分享一個計劃":"Share a plan proactively",
+  "對方俾意見而唔係即刻反對":"The other party gives feedback before objecting",
+  "主動安排一次約會":"Plan a date proactively",
+  "對方安排下一次":"The other party plans the next one",
+  "俾對方一個人靜一靜嘅空間":"Give the other person some space",
+  "對方之後好好傾一次":"The other party has a proper conversation later",
+  "記低對方講過嘅小事":"Remember the little things the other person mentions",
+  "對方感受到被重視":"The other party feels valued",
+  "提早瞓，換取朝早運動":"Go to bed early to exercise in the morning",
+  "對方陪你一齊早起":"The other party gets up early with you",
+  "自己準備一餐":"Prepare a meal yourself",
+  "對方一齊試健康食法":"The other party tries healthy eating with you",
+  "約好固定運動時間":"Set a regular time to exercise",
+  "對方唔好喺嗰段時間約其他嘢":"The other party keeps that time free",
+  "分享一份筆記":"Share a set of notes",
+  "對方分享佢嘅筆記":"The other party shares their notes",
+  "幫同學溫習一個課題":"Help a classmate study one topic",
+  "對方幫你溫習另一個課題":"The other party helps you study another topic",
+  "提早交一份草稿":"Submit a draft early",
+  "導師俾早期回饋":"The instructor gives early feedback",
+  "幫鄰居收一次包裹":"Collect a package for a neighbor",
+  "對方幫你留意門口":"The other party keeps an eye on your entrance",
+  "提早到場幫手佈置":"Arrive early to help set up",
+  "對方負責之後嘅清理":"The other party handles the cleanup afterward",
+  "分享一個有用嘅聯絡":"Share a useful contact",
+  "對方介紹另一個有用嘅聯絡":"The other party introduces another useful contact",
+  "If you 提早確認範圍，then I 提早開始。":"If you confirm the scope early, then I will start early.",
+  "If you 提供書面回饋，then I 多做一輪修改。":"If you provide written feedback, then I will make one extra revision.",
+  "If you 喺限期前覆實，then I 提供一份書面總結。":"If you confirm before the deadline, then I will provide a written summary.",
+  "If you 減價，then I 一次過付款。":"If you lower the price, then I will pay in full.",
+  "If you 鎖定價錢，then I 簽較長合約。":"If you lock in the price, then I will sign a longer contract.",
+  "If you 保留現有條件，then I 提早通知續約意向。":"If you keep the current terms, then I will give early notice of renewal.",
+  "If you 配合聚會時間，then I 幫手做一件家務。":"If you agree to the gathering time, then I will help with a household chore.",
+  "If you 俾建設性意見，then I 主動分享計劃。":"If you give constructive feedback, then I will share my plan.",
+  "If you 安排下一次，then I 主動安排今次。":"If you plan the next date, then I will plan this one.",
+  "If you 之後好好傾一次，then I 俾你空間靜一靜。":"If you have a proper conversation later, then I will give you some space.",
+  "If you 唔喺運動時間約其他嘢，then I 約好固定運動時間。":"If you keep my exercise time free, then I will set a regular workout time.",
+  "If you 一齊試健康食法，then I 自己準備一餐。":"If you try healthy eating with me, then I will prepare a meal.",
+  "If you 分享你嘅筆記，then I 分享我嘅筆記。":"If you share your notes, then I will share mine.",
+  "If you 俾早期回饋，then I 提早交草稿。":"If you give early feedback, then I will submit a draft early.",
+  "If you 負責之後嘅清理，then I 提早到場幫手佈置。":"If you handle cleanup afterward, then I will arrive early to help set up.",
+  "If you 介紹另一個聯絡，then I 分享一個有用嘅聯絡。":"If you introduce another contact, then I will share a useful contact.",
+  "唔好承諾做唔到嘅限期":"Never promise a deadline you cannot meet",
+  "唔好免費做原本唔包括嘅工作":"Do not do out-of-scope work for free",
+  "唔好簽唔明嘅條款":"Do not sign terms you do not understand",
+  "唔好為咗小折扣放棄重要保障":"Do not give up important protections for a small discount",
+  "唔好用情緒勒索換取讓步":"Do not use emotional pressure to get concessions",
+  "唔好喺人前令家人難堪":"Do not embarrass family members in public",
+  "唔好用冷戰做籌碼":"Do not use the silent treatment as leverage",
+  "唔好講傷害對方嘅說話去贏一場爭論":"Do not say hurtful things just to win an argument",
+  "唔好為咗應酬犧牲睡眠同健康底線":"Do not sacrifice sleep or health for social obligations",
+  "唔好用極端方法換取短期效果":"Do not use extreme methods for short-term results",
+  "唔好抄襲或冒認他人作品":"Do not plagiarize or claim someone else's work",
+  "唔好為咗分數犧牲學習本身":"Do not sacrifice learning just for grades",
+  "唔好答應超出能力嘅幫忙":"Do not promise help beyond your capacity",
+  "唔好為咗面子勉強應承":"Do not agree to something just to save face"
+};
+var SEED_ZH={
+  "If you 提早確認範圍，then I 提早開始。":"如果你提早確認範圍，我就提早開始。",
+  "If you 提供書面回饋，then I 多做一輪修改。":"如果你提供書面回饋，我就多做一輪修改。",
+  "If you 喺限期前覆實，then I 提供一份書面總結。":"如果你在限期前確認，我就提供一份書面總結。",
+  "If you 減價，then I 一次過付款。":"如果你減價，我就一次過付款。",
+  "If you 鎖定價錢，then I 簽較長合約。":"如果你鎖定價錢，我就簽較長合約。",
+  "If you 保留現有條件，then I 提早通知續約意向。":"如果你保留現有條件，我就提早通知續約意向。",
+  "If you 配合聚會時間，then I 幫手做一件家務。":"如果你配合聚會時間，我就幫忙做一件家務。",
+  "If you 俾建設性意見，then I 主動分享計劃。":"如果你提供建設性意見，我就主動分享計劃。",
+  "If you 安排下一次，then I 主動安排今次。":"如果你安排下一次約會，我就主動安排今次。",
+  "If you 之後好好傾一次，then I 俾你空間靜一靜。":"如果你之後願意好好溝通，我就給你一點空間。",
+  "If you 唔喺運動時間約其他嘢，then I 約好固定運動時間。":"如果你不在運動時間安排其他事情，我就訂好固定運動時間。",
+  "If you 一齊試健康食法，then I 自己準備一餐。":"如果你願意一起嘗試健康飲食，我就自己準備一餐。",
+  "If you 分享你嘅筆記，then I 分享我嘅筆記。":"如果你分享你的筆記，我就分享我的筆記。",
+  "If you 俾早期回饋，then I 提早交草稿。":"如果你提供初步回饋，我就提早提交草稿。",
+  "If you 負責之後嘅清理，then I 提早到場幫手佈置。":"如果你負責之後的清理，我就提早到場幫忙佈置。",
+  "If you 介紹另一個聯絡，then I 分享一個有用嘅聯絡。":"如果你介紹另一位聯絡人，我就分享一位有用的聯絡人。"
+};
+function seedText(value){
+  return language==="en"?(SEED_EN[value]||value):(SEED_ZH[value]||value);
+}
 var PRINCIPLES=[
-["1. Set a provisional goal","定一個暫定目標 — 有方向，但唔好窄到變成全有或全無。"],
-["2. Develop a plan B","預備 Plan B — 障礙可能藏住另一單更好嘅 deal；有時行開先係最好。"],
-["3. Envision the end game","想像終局 — 由目標倒推返去，搵出可行嘅路徑。"],
-["4. Make learning a priority","學習優先 — 用早期試探去了解局面、對方，同埋有幾多達成協議嘅空間。"],
-["5. Adapt when you have to","識得適應 — 對方唔一定照你預期行事；唔使贏晒每一場小仗先算成功。"],
-["6. Think like a competitor","諗得似對手 — stress-test 自己嘅策略，預計對方可能點出招，好似下棋咁。"],
-["7. Be multilingual","軟硬兼施 — 帶埋 carrot 同 stick；合作係預設，但要識得企硬。"],
-["8. Always be closing","一直向成交行 — 每一步都要令協議近啲；如果冇進展，就轉方法。"],
-["9. Guard your exit option","守住退路 — 如果冇替代方案，你就處於弱勢。"]
+["1. 設定暫定目標","1. Set a provisional goal","先定方向，避免把目標設得過窄，令結果變成全有或全無。","Set a direction without making the goal so narrow that the outcome becomes all or nothing."],
+["2. 制定備用方案","2. Develop a plan B","障礙可能帶來更好的交易；有時離開才是最佳選擇。","An obstacle may reveal a better deal; sometimes walking away is best."],
+["3. 想像談判終局","3. Envision the end game","由目標倒推，找出可行的談判路徑。","Work backward from your goal to find a viable path."],
+["4. 優先學習","4. Make learning a priority","透過早期試探了解局勢、對方，以及達成協議的可能性。","Use early probes to learn about the situation, the other party and the zone for agreement."],
+["5. 必要時調整","5. Adapt when you have to","對方未必按預期行事；成功不代表要贏下每一場小仗。","The other party may act unexpectedly; success does not require winning every small battle."],
+["6. 從競爭者角度思考","6. Think like a competitor","測試自己的策略，預想對方可能如何出招。","Stress-test your strategy and anticipate the other side's possible moves."],
+["7. 靈活運用策略","7. Be multilingual","準備好獎勵和制約；以合作為先，同時懂得堅守立場。","Use both carrots and sticks: lead with cooperation, but be ready to hold firm."],
+["8. 持續推進成交","8. Always be closing","每一步都要令協議更進一步；若無進展，就改變方法。","Move the agreement forward at every step; change tactics when progress stalls."],
+["9. 守住退場選擇","9. Guard your exit option","沒有替代方案時，你會處於弱勢。","Without an alternative, you are in a weaker position."]
 ];
 var PREP=[
-"定好 walk-away point",
-"寫低對方可能想要咩、驚咩",
-"準備好 tradables 清單，唔好即場諗",
-"開價唔用圓數，留返郁動空間",
-"諗好第一步：If you ___, then I ___",
-"寫低絕對唔可以讓嘅紅線"
+["設定離場底線","Set your walk-away point"],
+["寫下對方可能想要或擔心的事情","List what the other party may want or fear"],
+["預先準備交易項目，不要臨場才想","Prepare your tradables in advance"],
+["避免用整數開價，保留調整空間","Avoid round-number offers and leave room to move"],
+["想好第一步：「如果你……我就……」","Plan your first move: “If you…, then I…”"],
+["寫下絕對不能退讓的底線","Write down your non-negotiable red lines"]
 ];
 function seed(){
   function T(give,want,cost,value){return {give:give,want:want,cost:cost,value:value};}
@@ -299,57 +575,58 @@ function handleWorkflowTabKeydown(event){
 }
 function render(){
   document.getElementById("prepChecklist").innerHTML=PREP.map(function(p,i){
-    return '<div class="check"><input type="checkbox" '+(state.prep[i]?"checked":"")+' onchange="togglePrep('+i+',this.checked)"><div>'+esc(p)+'</div></div>';
+    return '<div class="check"><input type="checkbox" '+(state.prep[i]?"checked":"")+' onchange="togglePrep('+i+',this.checked)"><div>'+esc(p[language==="en"?1:0])+'</div></div>';
   }).join("");
   document.getElementById("principles").innerHTML=PRINCIPLES.map(function(p,i){
-    return '<div class="check"><input type="checkbox" '+(state.principles[i]?"checked":"")+' onchange="togglePrinciple('+i+',this.checked)"><div><b>'+esc(p[0])+'</b><br><span class="muted">'+esc(p[1])+'</span></div></div>';
+    var title=language==="en"?p[1]:p[0],description=language==="en"?p[3]:p[2];
+    return '<div class="check"><input type="checkbox" '+(state.principles[i]?"checked":"")+' onchange="togglePrinciple('+i+',this.checked)"><div><b>'+esc(title)+'</b><br><span class="muted">'+esc(description)+'</span></div></div>';
   }).join("");
   var currentArea=state.areas[state.currentArea];
   var picks=currentArea.tradables.slice().sort(function(x,y){
     return (y.value-y.cost)-(x.value-x.cost);
   });
-  document.getElementById("bestPicksHeading").textContent="最值得用嘅三張 Tradables · "+state.currentArea;
+  document.getElementById("bestPicksHeading").textContent=t("bestPicksHeading")+" · "+areaLabel(state.currentArea);
   document.getElementById("bestPicks").innerHTML=picks.slice(0,3).map(function(t){
-    return '<div class="card"><p>俾：'+esc(t.give)+'<br>想要：'+esc(t.want)+'</p><p class="muted">成本 '+t.cost+'/5 · 對方價值 '+t.value+'/5</p></div>';
-  }).join("")||'<p class="muted">未有 tradables。</p>';
+    return '<div class="card"><p>'+esc(UI.givePrefix[language])+': '+esc(seedText(t.give))+'<br>'+esc(UI.wantPrefix[language])+': '+esc(seedText(t.want))+'</p><p class="muted">'+esc(UI.costValue[language])+' '+t.cost+'/5 · '+esc(UI.otherValue[language])+' '+t.value+'/5</p></div>';
+  }).join("")||'<p class="muted">'+esc(t("noTradables"))+'</p>';
   document.getElementById("pmList").innerHTML=state.premortems.map(function(p,i){
-    return '<div class="entry"><h4>'+esc(p.name)+' · '+esc(p.date||"")+'</h4><p><b>下行：</b>'+esc(p.down)+'</p><p><b>上行：</b>'+esc(p.up)+'</p><button class="danger" onclick="delItem(\'premortems\','+i+')">刪除 Delete</button></div>';
-  }).join("");
+    return '<div class="entry"><h4>'+esc(p.name)+' · '+esc(p.date||"")+'</h4><p><b>'+esc(t("downsidePrefix"))+'</b>'+esc(p.down)+'</p><p><b>'+esc(t("upsidePrefix"))+'</b>'+esc(p.up)+'</p><button class="danger" onclick="delItem(\'premortems\','+i+')">'+esc(t("deleteButton"))+'</button></div>';
+  }).join("")||'<p class="muted">'+esc(t("noPremortems"))+'</p>';
   document.getElementById("aarList").innerHTML=state.reviews.map(function(r,i){
-    var parts=[["1. 利益、優先次序、取捨",r.q1],["2. 期望同 Walkaway",r.q2],["3. 了解對方",r.q3],["4. 做得好嘅事",r.q4],["5. 下次唔同做法",r.q5],["6. 最佳做法",r.q6]];
-    return '<div class="entry"><h4>'+esc(r.name)+' · '+esc(r.date||"")+'</h4>'+parts.map(function(p){return p[1]?'<p><b>'+p[0]+'：</b>'+esc(p[1])+'</p>':'';}).join("")+'<button class="danger" onclick="delItem(\'reviews\','+i+')">刪除 Delete</button></div>';
-  }).join("");
+    var parts=[["aar1Label",r.q1],["aar2Label",r.q2],["aar3Label",r.q3],["aar4Label",r.q4],["aar5Label",r.q5],["aar6Label",r.q6]];
+    return '<div class="entry"><h4>'+esc(r.name)+' · '+esc(r.date||"")+'</h4>'+parts.map(function(p){return p[1]?'<p><b>'+esc(t(p[0]))+'：</b>'+esc(p[1])+'</p>':'';}).join("")+'<button class="danger" onclick="delItem(\'reviews\','+i+')">'+esc(t("deleteButton"))+'</button></div>';
+  }).join("")||'<p class="muted">'+esc(t("noReviews"))+'</p>';
   document.getElementById("areaTabs").innerHTML=AREAS.map(function(a){
-    return '<button class="'+(state.currentArea===a?"active":"")+'" aria-pressed="'+(state.currentArea===a)+'" onclick="setArea(\''+a.replace(/'/g,"")+'\')">'+esc(a)+'</button>';
+    return '<button class="'+(state.currentArea===a?"active":"")+'" aria-pressed="'+(state.currentArea===a)+'" onclick="setArea(\''+a.replace(/'/g,"")+'\')">'+esc(areaLabel(a))+'</button>';
   }).join("");
   var area=currentArea;
-  var rows=area.tradables.map(function(t,i){
-    return '<tr><td>'+esc(t.give)+'</td><td>'+esc(t.want)+'</td><td>'+t.cost+'</td><td>'+t.value+'</td><td><button class="danger" onclick="delTradable('+i+')">刪除</button></td></tr>';
+  var rows=area.tradables.map(function(tradable,i){
+    return '<tr><td data-label="'+esc(UI.giveColumn[language])+'">'+esc(seedText(tradable.give))+'</td><td data-label="'+esc(UI.wantColumn[language])+'">'+esc(seedText(tradable.want))+'</td><td data-label="'+esc(UI.costColumn[language])+'">'+tradable.cost+'</td><td data-label="'+esc(UI.valueColumn[language])+'">'+tradable.value+'</td><td data-label="'+esc(UI.actionColumn[language])+'"><button class="danger" onclick="delTradable('+i+')">'+esc(t("deleteButton"))+'</button></td></tr>';
   }).join("");
   document.getElementById("areaPanel").innerHTML=
-    '<h3>Tradables — 俾 / 想要（成本 1–5 / 對方價值 1–5）</h3>'+
-    '<div class="tradable-table"><table><tr><th>我俾 Give</th><th>我想要 Want</th><th>成本</th><th>價值</th><th></th></tr>'+rows+'</table></div>'+
-    '<div class="row"><div><label>我俾 Give</label><input id="tGive" placeholder="例如：提早開始"></div><div><label>我想要 Want</label><input id="tWant" placeholder="例如：提早確認範圍"></div><div><label>成本 1–5</label><input id="tCost" type="number" min="1" max="5" value="2"></div><div><label>對方價值 1–5</label><input id="tValue" type="number" min="1" max="5" value="4"></div></div>'+
-    '<div class="toolbar"><button class="primary" onclick="addTradable()">加入 Tradable</button></div>'+
-    '<h3>If you, then I 階梯 · Ladder</h3>'+
-    area.ladder.map(function(s,i){return '<div class="check"><div style="flex:1">'+esc(s)+'</div><button class="danger" onclick="delLadder('+i+')">刪除</button></div>';}).join("")+
-    '<div class="row"><div><label>新增階梯步驟（If you ___, then I ___）</label><input id="ladderText" placeholder="If you 提早確認，then I 提早開始。"></div></div>'+
-    '<div class="toolbar"><button onclick="addLadder()">加入階梯步驟</button></div>'+
-    '<h3>Never give 紅線 · Red lines</h3>'+
-    area.red.map(function(s,i){return '<div class="check"><div style="flex:1">'+esc(s)+'</div><button class="danger" onclick="delRed('+i+')">刪除</button></div>';}).join("")+
-    '<div class="row"><div><label>新增紅線</label><input id="redText" placeholder="例如：唔好承諾做唔到嘅限期"></div></div>'+
-    '<div class="toolbar"><button onclick="addRed()">加入紅線</button></div>';
+    '<h3>'+esc(t("tradablesSubheading"))+'</h3>'+
+    '<div class="tradable-table"><table><tr><th>'+esc(t("giveColumn"))+'</th><th>'+esc(t("wantColumn"))+'</th><th>'+esc(t("costColumn"))+'</th><th>'+esc(t("valueColumn"))+'</th><th>'+esc(t("actionColumn"))+'</th></tr>'+rows+'</table></div>'+
+    '<div class="row"><div><label>'+esc(t("giveLabel"))+'</label><input id="tGive" placeholder="'+esc(t("givePlaceholder"))+'"></div><div><label>'+esc(t("wantLabel"))+'</label><input id="tWant" placeholder="'+esc(t("wantPlaceholder"))+'"></div><div><label>'+esc(t("costLabel"))+'</label><input id="tCost" type="number" min="1" max="5" value="2"></div><div><label>'+esc(t("valueLabel"))+'</label><input id="tValue" type="number" min="1" max="5" value="4"></div></div>'+
+    '<div class="toolbar"><button class="primary" onclick="addTradable()">'+esc(t("addTradable"))+'</button></div>'+
+    '<h3>'+esc(t("ladderHeading"))+'</h3>'+
+    area.ladder.map(function(s,i){return '<div class="check"><div style="flex:1">'+esc(seedText(s))+'</div><button class="danger" onclick="delLadder('+i+')">'+esc(t("deleteButton"))+'</button></div>';}).join("")+
+    '<div class="row"><div><label>'+esc(t("addLadderLabel"))+'</label><input id="ladderText" placeholder="'+esc(t("ladderPlaceholder"))+'"></div></div>'+
+    '<div class="toolbar"><button onclick="addLadder()">'+esc(t("addLadder"))+'</button></div>'+
+    '<h3>'+esc(t("redHeading"))+'</h3>'+
+    area.red.map(function(s,i){return '<div class="check"><div style="flex:1">'+esc(seedText(s))+'</div><button class="danger" onclick="delRed('+i+')">'+esc(t("deleteButton"))+'</button></div>';}).join("")+
+    '<div class="row"><div><label>'+esc(t("addRedLabel"))+'</label><input id="redText" placeholder="'+esc(t("redPlaceholder"))+'"></div></div>'+
+    '<div class="toolbar"><button onclick="addRed()">'+esc(t("addRed"))+'</button></div>';
   var sel=document.getElementById("useArea");
-  sel.innerHTML=AREAS.map(function(a){return '<option'+(a===state.currentArea?' selected':'')+'>'+esc(a)+'</option>';}).join("");
+  sel.innerHTML=AREAS.map(function(a){return '<option value="'+esc(a)+'"'+(a===state.currentArea?' selected':'')+'>'+esc(areaLabel(a))+'</option>';}).join("");
   document.getElementById("usageList").innerHTML=state.usages.map(function(u,i){
-    return '<div class="entry"><h4>'+esc(u.tradable)+' · '+esc(u.area)+'</h4><p class="muted">'+esc(u.neg||"")+' · '+esc(u.date||"")+'</p><p>'+esc(u.note||"")+'</p><button class="danger" onclick="delItem(\'usages\','+i+')">刪除 Delete</button></div>';
-  }).join("")||'<p class="muted">未有使用紀錄。</p>';
+    return '<div class="entry"><h4>'+esc(seedText(u.tradable))+' · '+esc(areaLabel(u.area))+'</h4><p class="muted">'+esc(u.neg||"")+' · '+esc(u.date||"")+'</p><p>'+esc(u.note||"")+'</p><button class="danger" onclick="delItem(\'usages\','+i+')">'+esc(t("deleteButton"))+'</button></div>';
+  }).join("")||'<p class="muted">'+esc(t("noUsage"))+'</p>';
 }
 function togglePrep(i,v){state.prep[i]=v;save();}
 function togglePrinciple(i,v){state.principles[i]=v;save();}
 function setArea(a){state.currentArea=a;save();render();}
 function addTradable(){
-  var g=val("tGive"),w=val("tWant"); if(!g||!w){alert("請填寫俾咩同想要咩。");return;}
+  var g=val("tGive"),w=val("tWant"); if(!g||!w){alert(t("giveAndWantRequired"));return;}
   state.areas[state.currentArea].tradables.push({give:g,want:w,cost:Math.max(1,Math.min(5,+document.getElementById("tCost").value||2)),value:Math.max(1,Math.min(5,+document.getElementById("tValue").value||4))});
   save();render();
 }
@@ -359,31 +636,32 @@ function delLadder(i){state.areas[state.currentArea].ladder.splice(i,1);save();r
 function addRed(){var s=val("redText");if(!s)return;state.areas[state.currentArea].red.push(s);save();render();}
 function delRed(i){state.areas[state.currentArea].red.splice(i,1);save();render();}
 function addPremortem(){
-  var n=val("pmName"); if(!n){alert("請填寫談判名稱。");return;}
+  var n=val("pmName"); if(!n){alert(t("negotiationRequired"));return;}
   state.premortems.push({name:n,date:val("pmDate"),down:val("pmDown"),up:val("pmUp")});
   save();render();
 }
 function addAAR(){
-  var n=val("aarName"); if(!n){alert("請填寫談判名稱。");return;}
+  var n=val("aarName"); if(!n){alert(t("negotiationRequired"));return;}
   state.reviews.push({name:n,date:val("aarDate"),q1:val("aar1"),q2:val("aar2"),q3:val("aar3"),q4:val("aar4"),q5:val("aar5"),q6:val("aar6")});
   save();render();
 }
 function addUsage(){
-  var t=val("useTradable"); if(!t){alert("請填寫用咗邊張 tradable。");return;}
-  state.usages.push({area:document.getElementById("useArea").value,tradable:t,neg:val("useNeg"),date:val("useDate"),note:val("useNote")});
+  var tradable=val("useTradable"); if(!tradable){alert(t("tradableRequired"));return;}
+  state.usages.push({area:document.getElementById("useArea").value,tradable:tradable,neg:val("useNeg"),date:val("useDate"),note:val("useNote")});
   save();render();
 }
 function delItem(key,i){state[key].splice(i,1);save();render();}
-function exportJSON(){
+function backupAllRecords(){
   var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="life-tradables.json";a.click();
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="life-tradables-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
 }
 function importJSON(e){
   var f=e.target.files[0]; if(!f)return;
-  var r=new FileReader(); r.onload=function(){try{state=JSON.parse(r.result);save();render();}catch(err){alert("匯入失敗：唔係有效嘅 JSON。");}}; r.readAsText(f);
+  var r=new FileReader(); r.onload=function(){try{state=JSON.parse(r.result);save();render();document.querySelector(".data-menu").open=false;}catch(err){alert(t("importError"));}}; r.readAsText(f);
 }
-function resetData(){if(confirm("重設做 starter 範例？你而家嘅資料會被取代。")){state=seed();save();render();}}
-load();render();
+function resetData(){if(confirm(t("resetConfirm"))){state=seed();save();render();}}
+load();applyLanguage();render();
 </script>
 </body>
 </html>
