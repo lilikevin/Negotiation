@@ -6,6 +6,7 @@
 <title>Life Tradables — 人生談判清單</title>
 <style>
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Microsoft JhengHei",sans-serif;margin:0;background:#f6f4ef;color:#222;line-height:1.6}
 header{background:#1f2a37;color:#fff;padding:28px 20px;text-align:center}
 header h1{margin:0 0 6px;font-size:28px}
@@ -21,16 +22,17 @@ h3{margin:16px 0 8px;font-size:16px}
 .card{border:1px solid #e5ddd0;border-radius:10px;padding:12px;background:#fffdf8}
 .card b{display:block;margin-bottom:4px}
 .card .en{color:#666;font-size:13px;font-style:italic}
-button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 12px;font-size:14px}
+button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 12px;font-size:14px;min-height:36px}
 button.primary{background:#1f2a37;color:#fff;border-color:#1f2a37}
 button.danger{color:#b91c1c;border-color:#fecaca}
-input,select,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:inherit}
+input,select,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit}
 label{display:block;font-size:13px;color:#555;margin:10px 0 4px}
 textarea{min-height:64px;resize:vertical}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .tabs button.active{background:#1f2a37;color:#fff;border-color:#1f2a37}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-align:top}
+.tradable-table{overflow-x:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
 .row>div{flex:1;min-width:140px}
 .check{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f0eadf}
@@ -38,7 +40,51 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 .entry{border:1px solid #e5ddd0;border-radius:10px;padding:12px;margin:10px 0;background:#fffdf8}
 .entry h4{margin:0 0 6px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-@media(max-width:600px){header h1{font-size:23px}table{font-size:13px}}
+.workflow-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.workflow-tabs button{min-height:48px;font-weight:700}
+.workflow-tabs button[aria-selected="true"]{background:#1f2a37;color:#fff;border-color:#1f2a37}
+.workflow-panel[hidden]{display:none}
+@media(max-width:600px){
+  header{padding:20px 14px}
+  header h1{font-size:23px;line-height:1.25}
+  header p{font-size:14px}
+  .rule{display:block;width:100%;margin:6px 0 0;padding:8px 10px;font-size:14px}
+  main{padding:12px 10px 40px}
+  section{padding:14px 12px;margin-bottom:12px;border-radius:10px}
+  h2{font-size:19px;line-height:1.35}
+  .grid{grid-template-columns:1fr}
+  .row{display:block}
+  .row>div{width:100%;min-width:0;margin-bottom:8px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .tabs button{flex:0 0 auto;min-height:44px;padding:8px 14px}
+  .workflow-tabs{gap:6px;margin-bottom:12px}
+  .workflow-tabs button{padding:7px 4px;font-size:12px;line-height:1.25}
+  button{min-height:44px}
+  .toolbar{display:grid;grid-template-columns:1fr}
+  .toolbar button{width:100%}
+  .check{min-height:44px;align-items:center}
+  .check input{width:22px;height:22px;flex:0 0 22px}
+  .tradable-table{overflow:visible}
+  .tradable-table table{display:block;font-size:14px}
+  .tradable-table tr:first-child{display:none}
+  .tradable-table tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid #e5ddd0;border-radius:10px;padding:10px;margin-bottom:10px;background:#fffdf8}
+  .tradable-table td{display:block;border:0;padding:0;min-width:0}
+  .tradable-table td::before{display:block;color:#777;font-size:12px;font-weight:700;margin-bottom:2px}
+  .tradable-table td:nth-child(1)::before{content:"我俾 Give"}
+  .tradable-table td:nth-child(2)::before{content:"我想要 Want"}
+  .tradable-table td:nth-child(3)::before{content:"成本"}
+  .tradable-table td:nth-child(4)::before{content:"價值"}
+  .tradable-table td:nth-child(5){grid-column:1/-1}
+  .tradable-table td:nth-child(5) button{width:100%}
+  input,select,textarea{min-height:44px}
+  textarea{min-height:88px}
+}
+@media(max-width:360px){
+  main{padding-left:8px;padding-right:8px}
+  section{padding-left:10px;padding-right:10px}
+  .tradable-table tr{grid-template-columns:1fr}
+  .tradable-table td:nth-child(5){grid-column:auto}
+}
 </style>
 </head>
 <body>
@@ -50,11 +96,22 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 <div class="rule light">唔好單方面讓步 · If you, then I</div>
 </header>
 <main>
+<section class="area-selector">
+<h2>先揀範疇 · Choose a life area</h2>
+<p class="muted">目前範疇會套用到準備推薦，以及談判中嘅 tradables、階梯同紅線。</p>
+<div class="tabs" id="areaTabs" aria-label="Life areas"></div>
+</section>
+<nav class="workflow-tabs" role="tablist" aria-label="Negotiation workflow" onkeydown="handleWorkflowTabKeydown(event)">
+<button id="prep-tab" type="button" role="tab" aria-label="Pre-negotiation preparation" aria-controls="prep-panel" aria-selected="true" tabindex="0" onclick="setWorkflowTab('prep-panel')">1 · Prepare</button>
+<button id="during-tab" type="button" role="tab" aria-label="During the negotiation" aria-controls="during-panel" aria-selected="false" tabindex="-1" onclick="setWorkflowTab('during-panel')">2 · During</button>
+<button id="review-tab" type="button" role="tab" aria-label="Post-negotiation review" aria-controls="review-panel" aria-selected="false" tabindex="-1" onclick="setWorkflowTab('review-panel')">3 · Review</button>
+</nav>
+<div id="prep-panel" class="workflow-panel" role="tabpanel" aria-labelledby="prep-tab">
 <section id="prep">
 <h2>談判前準備 · Pre-negotiation prep</h2>
 <p class="muted">勾選以下項目，然後系統會自動推薦三張最抵用嘅 tradable：對方價值高、你成本低。</p>
 <div id="prepChecklist"></div>
-<h3>最值得用嘅三張 Tradables · Best-value picks</h3>
+<h3 id="bestPicksHeading">最值得用嘅三張 Tradables · Best-value picks</h3>
 <div id="bestPicks" class="grid"></div>
 <div class="toolbar">
 <button class="primary" onclick="exportJSON()">Export JSON 匯出</button>
@@ -65,6 +122,23 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 <p class="muted">所有資料只儲存在你嘅瀏覽器（localStorage），唔會上傳到任何伺服器。All data stays in your browser only.</p>
 </section>
 
+<section>
+<h2>Pre-mortem 工作紙 · Before the negotiation</h2>
+<p class="muted">想像談判已經發生咗：一次係重大挫折，一次係愉快驚喜。Downside 令你及早見到風險、預備後備方案；upside 令你提高目標 — 設定高目標嘅談判者，通常攞到更好嘅 deal。</p>
+<div class="row">
+<div><label>談判名稱 Negotiation</label><input id="pmName" placeholder="例如：續租 / 續約 / 報價"></div>
+<div><label>日期 Date</label><input id="pmDate" type="date"></div>
+</div>
+<label>下行 Pre-mortem — 想像已經出現重大挫折，係咩事？</label>
+<textarea id="pmDown" placeholder="例如：對方拖長咗，令我趕唔切對其他人嘅承諾……"></textarea>
+<label>上行 Optimistic pre-mortem — 想像有一個約 10% 機會嘅愉快驚喜，係咩？</label>
+<textarea id="pmUp" placeholder="例如：對方有意外存貨，可以更快交貨 / 更好價錢……"></textarea>
+<div class="toolbar"><button class="primary" onclick="addPremortem()">儲存 Pre-mortem</button></div>
+<div id="pmList"></div>
+</section>
+</div>
+
+<div id="during-panel" class="workflow-panel" role="tabpanel" aria-labelledby="during-tab" hidden>
 <section>
 <h2>談判流程 Cheat Sheet · Negotiation Skills (Chris Croft)</h2>
 <div class="grid">
@@ -84,20 +158,12 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 </section>
 
 <section>
-<h2>Pre-mortem 工作紙 · Before the negotiation</h2>
-<p class="muted">想像談判已經發生咗：一次係重大挫折，一次係愉快驚喜。Downside 令你及早見到風險、預備後備方案；upside 令你提高目標 — 設定高目標嘅談判者，通常攞到更好嘅 deal。</p>
-<div class="row">
-<div><label>談判名稱 Negotiation</label><input id="pmName" placeholder="例如：續租 / 續約 / 報價"></div>
-<div><label>日期 Date</label><input id="pmDate" type="date"></div>
-</div>
-<label>下行 Pre-mortem — 想像已經出現重大挫折，係咩事？</label>
-<textarea id="pmDown" placeholder="例如：對方拖長咗，令我趕唔切對其他人嘅承諾……"></textarea>
-<label>上行 Optimistic pre-mortem — 想像有一個約 10% 機會嘅愉快驚喜，係咩？</label>
-<textarea id="pmUp" placeholder="例如：對方有意外存貨，可以更快交貨 / 更好價錢……"></textarea>
-<div class="toolbar"><button class="primary" onclick="addPremortem()">儲存 Pre-mortem</button></div>
-<div id="pmList"></div>
+<h2>目前範疇嘅 Tradables · Current area tradables</h2>
+<div id="areaPanel"></div>
 </section>
+</div>
 
+<div id="review-panel" class="workflow-panel" role="tabpanel" aria-labelledby="review-tab" hidden>
 <section>
 <h2>After-Action Review · 談判後檢討</h2>
 <p class="muted">每次談判之後做一次，累積成你個人嘅最佳做法清單。Review after every negotiation and build your own best-practices catalogue.</p>
@@ -120,13 +186,6 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 <div class="toolbar"><button class="primary" onclick="addAAR()">儲存 After-Action Review</button></div>
 <div id="aarList"></div>
 </section>
-
-<section>
-<h2>七大範疇 · Seven life areas</h2>
-<div class="tabs" id="areaTabs"></div>
-<div id="areaPanel"></div>
-</section>
-
 <section>
 <h2>使用紀錄 · Usage tracker</h2>
 <p class="muted">每次用咗一張 tradable，就記低：邊個範疇、用咗咩、邊場談判、結果點。Log every tradable you use, so you can see what actually works.</p>
@@ -141,6 +200,7 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 <div class="toolbar"><button class="primary" onclick="addUsage()">記錄一次使用 Log usage</button></div>
 <div id="usageList"></div>
 </section>
+</div>
 </main>
 <script>
 "use strict";
@@ -212,6 +272,31 @@ function load(){try{state=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function val(id){return document.getElementById(id).value.trim();}
+function setWorkflowTab(panelId){
+  var tabs=document.querySelectorAll(".workflow-tabs [role=tab]");
+  tabs.forEach(function(tab){
+    var selected=tab.getAttribute("aria-controls")===panelId;
+    tab.setAttribute("aria-selected",selected?"true":"false");
+    tab.tabIndex=selected?0:-1;
+  });
+  document.querySelectorAll(".workflow-panel").forEach(function(panel){
+    panel.hidden=panel.id!==panelId;
+  });
+}
+function handleWorkflowTabKeydown(event){
+  var tabs=Array.prototype.slice.call(document.querySelectorAll(".workflow-tabs [role=tab]"));
+  var current=tabs.indexOf(event.target);
+  if(current<0)return;
+  var next=current;
+  if(event.key==="ArrowRight")next=(current+1)%tabs.length;
+  else if(event.key==="ArrowLeft")next=(current+tabs.length-1)%tabs.length;
+  else if(event.key==="Home")next=0;
+  else if(event.key==="End")next=tabs.length-1;
+  else return;
+  event.preventDefault();
+  tabs[next].focus();
+  setWorkflowTab(tabs[next].getAttribute("aria-controls"));
+}
 function render(){
   document.getElementById("prepChecklist").innerHTML=PREP.map(function(p,i){
     return '<div class="check"><input type="checkbox" '+(state.prep[i]?"checked":"")+' onchange="togglePrep('+i+',this.checked)"><div>'+esc(p)+'</div></div>';
@@ -219,11 +304,13 @@ function render(){
   document.getElementById("principles").innerHTML=PRINCIPLES.map(function(p,i){
     return '<div class="check"><input type="checkbox" '+(state.principles[i]?"checked":"")+' onchange="togglePrinciple('+i+',this.checked)"><div><b>'+esc(p[0])+'</b><br><span class="muted">'+esc(p[1])+'</span></div></div>';
   }).join("");
-  var all=[];
-  AREAS.forEach(function(a){state.areas[a].tradables.forEach(function(t){all.push({area:a,t:t,score:t.value-t.cost});});});
-  all.sort(function(x,y){return y.score-x.score;});
-  document.getElementById("bestPicks").innerHTML=all.slice(0,3).map(function(x){
-    return '<div class="card"><b>'+esc(x.area)+'</b><p>俾：'+esc(x.t.give)+'<br>想要：'+esc(x.t.want)+'</p><p class="muted">成本 '+x.t.cost+'/5 · 對方價值 '+x.t.value+'/5</p></div>';
+  var currentArea=state.areas[state.currentArea];
+  var picks=currentArea.tradables.slice().sort(function(x,y){
+    return (y.value-y.cost)-(x.value-x.cost);
+  });
+  document.getElementById("bestPicksHeading").textContent="最值得用嘅三張 Tradables · "+state.currentArea;
+  document.getElementById("bestPicks").innerHTML=picks.slice(0,3).map(function(t){
+    return '<div class="card"><p>俾：'+esc(t.give)+'<br>想要：'+esc(t.want)+'</p><p class="muted">成本 '+t.cost+'/5 · 對方價值 '+t.value+'/5</p></div>';
   }).join("")||'<p class="muted">未有 tradables。</p>';
   document.getElementById("pmList").innerHTML=state.premortems.map(function(p,i){
     return '<div class="entry"><h4>'+esc(p.name)+' · '+esc(p.date||"")+'</h4><p><b>下行：</b>'+esc(p.down)+'</p><p><b>上行：</b>'+esc(p.up)+'</p><button class="danger" onclick="delItem(\'premortems\','+i+')">刪除 Delete</button></div>';
@@ -233,15 +320,15 @@ function render(){
     return '<div class="entry"><h4>'+esc(r.name)+' · '+esc(r.date||"")+'</h4>'+parts.map(function(p){return p[1]?'<p><b>'+p[0]+'：</b>'+esc(p[1])+'</p>':'';}).join("")+'<button class="danger" onclick="delItem(\'reviews\','+i+')">刪除 Delete</button></div>';
   }).join("");
   document.getElementById("areaTabs").innerHTML=AREAS.map(function(a){
-    return '<button class="'+(state.currentArea===a?"active":"")+'" onclick="setArea(\''+a.replace(/'/g,"")+'\')">'+esc(a)+'</button>';
+    return '<button class="'+(state.currentArea===a?"active":"")+'" aria-pressed="'+(state.currentArea===a)+'" onclick="setArea(\''+a.replace(/'/g,"")+'\')">'+esc(a)+'</button>';
   }).join("");
-  var area=state.areas[state.currentArea];
+  var area=currentArea;
   var rows=area.tradables.map(function(t,i){
     return '<tr><td>'+esc(t.give)+'</td><td>'+esc(t.want)+'</td><td>'+t.cost+'</td><td>'+t.value+'</td><td><button class="danger" onclick="delTradable('+i+')">刪除</button></td></tr>';
   }).join("");
   document.getElementById("areaPanel").innerHTML=
     '<h3>Tradables — 俾 / 想要（成本 1–5 / 對方價值 1–5）</h3>'+
-    '<table><tr><th>我俾 Give</th><th>我想要 Want</th><th>成本</th><th>價值</th><th></th></tr>'+rows+'</table>'+
+    '<div class="tradable-table"><table><tr><th>我俾 Give</th><th>我想要 Want</th><th>成本</th><th>價值</th><th></th></tr>'+rows+'</table></div>'+
     '<div class="row"><div><label>我俾 Give</label><input id="tGive" placeholder="例如：提早開始"></div><div><label>我想要 Want</label><input id="tWant" placeholder="例如：提早確認範圍"></div><div><label>成本 1–5</label><input id="tCost" type="number" min="1" max="5" value="2"></div><div><label>對方價值 1–5</label><input id="tValue" type="number" min="1" max="5" value="4"></div></div>'+
     '<div class="toolbar"><button class="primary" onclick="addTradable()">加入 Tradable</button></div>'+
     '<h3>If you, then I 階梯 · Ladder</h3>'+
@@ -253,7 +340,7 @@ function render(){
     '<div class="row"><div><label>新增紅線</label><input id="redText" placeholder="例如：唔好承諾做唔到嘅限期"></div></div>'+
     '<div class="toolbar"><button onclick="addRed()">加入紅線</button></div>';
   var sel=document.getElementById("useArea");
-  sel.innerHTML=AREAS.map(function(a){return '<option>'+esc(a)+'</option>';}).join("");
+  sel.innerHTML=AREAS.map(function(a){return '<option'+(a===state.currentArea?' selected':'')+'>'+esc(a)+'</option>';}).join("");
   document.getElementById("usageList").innerHTML=state.usages.map(function(u,i){
     return '<div class="entry"><h4>'+esc(u.tradable)+' · '+esc(u.area)+'</h4><p class="muted">'+esc(u.neg||"")+' · '+esc(u.date||"")+'</p><p>'+esc(u.note||"")+'</p><button class="danger" onclick="delItem(\'usages\','+i+')">刪除 Delete</button></div>';
   }).join("")||'<p class="muted">未有使用紀錄。</p>';
