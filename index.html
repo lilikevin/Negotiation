@@ -34,6 +34,8 @@ button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;border-radius:8px
 button.primary{background:#1f2a37;color:#fff;border-color:#1f2a37}
 button.danger{color:#b91c1c;border-color:#fecaca}
 input,select,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit}
+input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;background-color:#fff;color:#222;text-align:left}
+input[type="date"]::-webkit-date-and-time-value{text-align:left}
 label{display:block;font-size:13px;color:#555;margin:10px 0 4px}
 textarea{min-height:64px;resize:vertical}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -69,7 +71,6 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
   .area-selector .tabs button{width:100%;min-width:0;min-height:44px;padding:8px 10px;white-space:normal}
   .workflow-tabs{gap:6px;margin-bottom:12px}
   .workflow-tabs button{padding:7px 4px;font-size:12px;line-height:1.25}
-  input[type="date"]{display:block;width:100%;min-width:0;max-width:100%}
   .quick-guide{gap:8px}
   .quick-guide .card{padding:10px}
   .quick-guide .card b{margin-bottom:2px;font-size:16px}
