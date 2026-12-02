@@ -12,11 +12,11 @@ header{background:#1f2a37;color:#fff;padding:12px 20px 28px;text-align:center}
 header h1{margin:0 0 6px;font-size:28px}
 header p{margin:4px 0;color:#d7dee8}
 .header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start;gap:8px;margin-bottom:8px}
-.data-menu{position:relative}
+.data-menu{position:relative;z-index:10}
 .data-menu summary{display:flex;align-items:center;justify-content:center;height:44px;min-height:44px;padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#222;cursor:pointer;font-size:16px;white-space:nowrap;list-style:none}
 .data-menu summary::-webkit-details-marker{display:none}
 .data-menu summary::after{content:"⌄";margin-left:8px}
-.data-menu-panel{display:grid;gap:8px;width:min(280px,calc(100vw - 32px));margin-top:6px;padding:8px;border:1px solid #e5ddd0;border-radius:10px;background:#fff;box-shadow:0 6px 18px #0002}
+.data-menu-panel{position:absolute;top:calc(100% + 6px);right:0;display:grid;gap:8px;width:min(280px,calc(100vw - 32px));margin:0;padding:8px;border:1px solid #e5ddd0;border-radius:10px;background:#fff;box-shadow:0 6px 18px #0002}
 .data-menu-panel button{width:100%;text-align:left}
 .backup-status{margin:0;padding:8px;border-radius:6px;background:#f1f5f9;color:#334155;font-size:13px;overflow-wrap:anywhere}
 .language-picker{display:flex;align-items:center;gap:6px;font-size:13px}
@@ -674,6 +674,24 @@ function importJSON(e){
   var r=new FileReader(); r.onload=function(){try{state=JSON.parse(r.result);save();render();document.querySelector(".data-menu").open=false;}catch(err){alert(t("importError"));}}; r.readAsText(f);
 }
 function resetData(){if(confirm(t("resetConfirm"))){state=seed();save();render();}}
+var dataMenu=document.querySelector(".data-menu");
+var dataMenuPanel=dataMenu.querySelector(".data-menu-panel");
+function alignDataMenuPanel(){
+  if(!dataMenu.open){dataMenuPanel.style.transform="";return;}
+  var rect=dataMenuPanel.getBoundingClientRect();
+  var offset=Math.max(16-rect.left,Math.min(0,window.innerWidth-16-rect.right));
+  dataMenuPanel.style.transform="translateX("+offset+"px)";
+}
+dataMenu.addEventListener("toggle",alignDataMenuPanel);
+window.addEventListener("resize",alignDataMenuPanel);
+document.addEventListener("click",function(event){
+  var menu=dataMenu;
+  if(menu.open&&!menu.contains(event.target))menu.open=false;
+});
+document.addEventListener("keydown",function(event){
+  var menu=document.querySelector(".data-menu");
+  if(event.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus();}
+});
 load();applyLanguage();render();
 </script>
 </body>
