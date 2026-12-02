@@ -11,16 +11,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Micr
 header{background:#1f2a37;color:#fff;padding:12px 20px 28px;text-align:center}
 header h1{margin:0 0 6px;font-size:28px}
 header p{margin:4px 0;color:#d7dee8}
-.header-actions{display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;margin-bottom:8px}
+.header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start;gap:8px;margin-bottom:8px}
 .data-menu{position:relative}
-.data-menu summary{display:flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#1f2a37;color:#fff;cursor:pointer;font-size:14px;white-space:nowrap;list-style:none}
+.data-menu summary{display:flex;align-items:center;justify-content:center;height:44px;min-height:44px;padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#222;cursor:pointer;font-size:16px;white-space:nowrap;list-style:none}
 .data-menu summary::-webkit-details-marker{display:none}
 .data-menu summary::after{content:"⌄";margin-left:8px}
-.data-menu-panel{display:grid;gap:8px;min-width:190px;margin-top:6px;padding:8px;border:1px solid #e5ddd0;border-radius:10px;background:#fff;box-shadow:0 6px 18px #0002}
+.data-menu-panel{display:grid;gap:8px;width:min(280px,calc(100vw - 32px));margin-top:6px;padding:8px;border:1px solid #e5ddd0;border-radius:10px;background:#fff;box-shadow:0 6px 18px #0002}
 .data-menu-panel button{width:100%;text-align:left}
+.backup-status{margin:0;padding:8px;border-radius:6px;background:#f1f5f9;color:#334155;font-size:13px;overflow-wrap:anywhere}
 .language-picker{display:flex;align-items:center;gap:6px;font-size:13px}
 .language-picker label{display:inline;margin:0;color:inherit}
-.language-picker select{width:auto;height:36px;min-height:36px;padding:5px 8px}
+.language-picker select{width:auto;height:44px;min-height:44px;padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#222;font-size:16px}
 .rule{display:inline-block;margin:6px 4px 0;background:#f59e0b;color:#111;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px}
 .rule.light{background:#fff;color:#1f2a37}
 main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
@@ -71,8 +72,7 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
   .area-selector .tabs button{width:100%;min-width:0;min-height:44px;padding:8px 10px;white-space:normal}
   .workflow-tabs{gap:6px;margin-bottom:12px}
   .workflow-tabs button{padding:7px 4px;font-size:12px;line-height:1.25}
-  .data-menu summary{min-height:44px;padding:8px 10px}
-  .language-picker select{height:44px;min-height:44px}
+  .data-menu summary{padding:8px 10px}
   button{min-height:44px}
   .toolbar{display:grid;grid-template-columns:1fr}
   .toolbar button{width:100%}
@@ -91,7 +91,6 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
   textarea{min-height:88px}
 }
 @media(max-width:360px){
-  .header-actions{flex-wrap:wrap}
   main{padding-left:8px;padding-right:8px}
   section{padding-left:10px;padding-right:10px}
   .tradable-table tr{grid-template-columns:1fr}
@@ -109,6 +108,7 @@ th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-alig
 <button type="button" data-i18n="exportButton" onclick="backupAllRecords()">備份所有紀錄</button>
 <button type="button" data-i18n="importButton" onclick="document.getElementById('importFile').click()">還原備份</button>
 <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importJSON(event)">
+<p id="backupStatus" class="backup-status" role="status" aria-live="polite" hidden></p>
 </div>
 </details>
 <div class="language-picker"><label for="languageSelect" data-i18n="languageLabel">語言</label><select id="languageSelect" aria-label="語言" data-i18n-aria="languageLabel" onchange="setLanguage(this.value)"><option value="zh">繁體中文</option><option value="en">English</option></select></div>
@@ -239,6 +239,8 @@ var UI={
   areaAria:{zh:"生活範疇",en:"Life areas"},
   workflowAria:{zh:"談判流程",en:"Negotiation workflow"},
   dataMenuButton:{zh:"資料管理",en:"Data"},
+  backupComplete:{zh:"備份已建立並開始下載：",en:"Backup created and download started:"},
+  backupSavedLocation:{zh:"通常會儲存在瀏覽器的「下載」資料夾；如瀏覽器要求，請選擇儲存位置。",en:"It is usually saved in your browser's Downloads folder. If prompted, choose a save location."},
   tabPrepare:{zh:"1 · 準備",en:"1 · Prepare"},
   tabPrepareAria:{zh:"談判前準備",en:"Pre-negotiation preparation"},
   tabDuring:{zh:"2 · 談判中",en:"2 · Negotiate"},
@@ -347,7 +349,14 @@ var UI={
   resetConfirm:{zh:"確定要重設為範例嗎？目前資料會被取代。",en:"Reset to starter examples? This will replace your current data."}
 };
 var language=localStorage.getItem(LANG_KEY)==="en"?"en":"zh";
+var lastBackupFilename="";
 function t(key){return UI[key][language];}
+function updateBackupStatus(){
+  var status=document.getElementById("backupStatus");
+  if(!status)return;
+  status.hidden=!lastBackupFilename;
+  if(lastBackupFilename)status.textContent=t("backupComplete")+" "+lastBackupFilename+" "+t("backupSavedLocation");
+}
 function areaLabel(area){
   var labels={
     "Work 工作":{zh:"工作",en:"Work"},
@@ -376,6 +385,7 @@ function applyLanguage(){
   });
   document.getElementById("areaTabs").setAttribute("aria-label",t("areaAria"));
   document.querySelector(".workflow-tabs").setAttribute("aria-label",t("workflowAria"));
+  updateBackupStatus();
 }
 function setLanguage(nextLanguage){
   language=nextLanguage==="en"?"en":"zh";
@@ -652,9 +662,12 @@ function addUsage(){
 }
 function delItem(key,i){state[key].splice(i,1);save();render();}
 function backupAllRecords(){
+  var filename="life-tradables-backup-"+new Date().toISOString().slice(0,10)+".json";
   var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="life-tradables-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  lastBackupFilename=filename;
+  updateBackupStatus();
 }
 function importJSON(e){
   var f=e.target.files[0]; if(!f)return;
